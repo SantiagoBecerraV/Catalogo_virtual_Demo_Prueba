@@ -867,6 +867,54 @@ picture source {
 /* ==========================================================================
    SECCIÓN IDENTIDAD RIOLA
    ========================================================================== */
+.custom-design-section {
+  padding: 0 0 3.5rem;
+}
+
+.custom-design-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.5rem 2rem;
+  border: 1px solid var(--border-strong);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--surface-elevated);
+}
+
+.custom-design-copy { min-width: 0; }
+.custom-design-tag {
+  display: block;
+  margin-bottom: .35rem;
+  color: var(--foreground);
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .13em;
+}
+.custom-design-copy h2 {
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  line-height: 1.2;
+  font-weight: 900;
+  margin-bottom: .4rem;
+}
+.custom-design-copy p {
+  color: var(--muted-foreground);
+  font-size: 1rem;
+  line-height: 1.55;
+  max-width: 54ch;
+}
+.custom-design-link {
+  text-align: center;
+  white-space: normal;
+}
+
+@media (max-width: 47.99rem) {
+  .custom-design-section { padding-bottom: 2.5rem; }
+  .custom-design-card { grid-template-columns: 1fr; gap: 1.1rem; padding: 1.3rem; }
+  .custom-design-link { width: 100%; }
+}
+
 .identity-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -877,10 +925,10 @@ picture source {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 2rem;
+  padding: 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: .8rem;
   position: relative;
   overflow: hidden;
   transition: transform 0.25s ease, border-color 0.25s ease;
@@ -903,16 +951,17 @@ picture source {
 }
 
 .identity-card h3 {
-  font-size: 1.35rem;
+  font-size: clamp(1.3rem, 1.6vw, 1.5rem);
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
 }
 
 .identity-card p {
   color: var(--muted-foreground);
-  font-size: 0.95rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 
 .identity-quote {

@@ -21,6 +21,7 @@
 
   // Enlace oficial de WhatsApp con mensaje inicial predeterminado
   const WA_RIOLA_URL = 'https://wa.me/573114652883?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20web%20de%20RIOLA%20y%20quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20prendas%20y%20dise%C3%B1os.';
+  const WA_CUSTOM_URL = 'https://wa.me/573114652883?text=' + encodeURIComponent('¡Buenas! Vi el catálogo de RIOLA y quiero consultar por una camiseta con un diseño personalizado. ¿Les puedo enviar la imagen de mi idea?');
 
   // Enlace oficial de Instagram de RIOLA
   const INSTAGRAM_RIOLA_URL = 'https://www.instagram.com/riola_oficial?lqvp=ZDNlZDc0MzIxNw==';
@@ -462,6 +463,20 @@
     </section>`;
   };
 
+  const renderCustomDesign = () => `
+    <section class="custom-design-section" aria-labelledby="custom-design-title">
+      <div class="container">
+        <div class="custom-design-card">
+          <div class="custom-design-copy">
+            <span class="custom-design-tag">A TU ESTILO ⚡</span>
+            <h2 id="custom-design-title">¿NINGÚN DISEÑO TE TRAMA?</h2>
+            <p>¡Hágale pues! Mándanos tu idea o la imagen que quieras por WhatsApp y armamos algo bien a tu estilo.</p>
+          </div>
+          <a class="btn btn-primary custom-design-link" href="${WA_CUSTOM_URL}" target="_blank" rel="noopener noreferrer" aria-label="Solicita tu diseño personalizado por WhatsApp">SOLICITA TU PERSONALIZADO ACÁ</a>
+        </div>
+      </div>
+    </section>`;
+
   /* 5. Sección Identidad RIOLA */
   const renderIdentity = () => `
     <section id="identidad" class="section section-alt">
@@ -856,6 +871,7 @@
         <main>
           ${renderHero()}
           ${renderCatalog()}
+          ${renderCustomDesign()}
           ${renderIdentity()}
           ${renderPrendasAndTallas()}
           ${renderPaymentMethods()}
@@ -872,11 +888,12 @@
   // cuando IntersectionObserver detecta un elemento que ya era visible.
   const revealedItems = new Set();
   let sectionObserver;
-  const revealSelector = '.section-head .section-title, .section-head .section-desc, .featured-editorial-card, .identity-card, .payment-card, .design-card, .footer-cta-box, .designs-view-header';
+  const revealSelector = '.section-head .section-title, .section-head .section-desc, .featured-editorial-card, .identity-card, .payment-card, .design-card, .footer-cta-box, .designs-view-header, .custom-design-card';
   const revealKey = (element) => {
     const view = state.currentView;
     if (element.matches('.design-card')) return `${view}:design:${element.dataset.title}`;
     if (element.matches('.payment-card')) return `payment:${element.textContent.trim()}`;
+    if (element.matches('.custom-design-card')) return `${view}:custom-design`;
     if (element.matches('.identity-card, .featured-editorial-card')) return `${view}:${element.querySelector('h3')?.textContent.trim()}`;
     if (element.matches('.footer-cta-box, .designs-view-header')) return `${view}:${element.className}`;
     return `${view}:${element.closest('section')?.id || 'designs'}:${element.className}`;
