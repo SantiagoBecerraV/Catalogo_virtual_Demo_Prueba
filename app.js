@@ -868,8 +868,8 @@
     setupReveals();
   };
 
-  // El contenido conserva su estilo final hasta entrar al viewport.
-  // La animación WAAPI no oculta nada si JavaScript o IntersectionObserver fallan.
+  // Preparar un estado tenue antes de pintar evita reiniciar desde opacity: 0
+  // cuando IntersectionObserver detecta un elemento que ya era visible.
   const revealedItems = new Set();
   let sectionObserver;
   const revealSelector = '.section-head .section-title, .section-head .section-desc, .featured-editorial-card, .identity-card, .payment-card, .design-card, .footer-cta-box, .designs-view-header';
@@ -884,11 +884,22 @@
   const observeReveals = () => {
     if (!sectionObserver) return;
     document.querySelectorAll(revealSelector).forEach(element => {
-      if (!revealedItems.has(revealKey(element))) sectionObserver.observe(element);
+      if (revealedItems.has(revealKey(element))) {
+        element.classList.add('is-revealed');
+        return;
+      }
+      if (element.classList.contains('reveal-pending')) return;
+      if (element.matches('.design-card')) {
+        const index = Number(element.dataset.title.match(/\d+$/)?.[0] || 1) - 1;
+        element.style.setProperty('--reveal-delay', `${(index % 8) * 35}ms`);
+      }
+      element.classList.add('reveal-pending');
+      sectionObserver.observe(element);
     });
   };
   const setupReveals = () => {
     if (sectionObserver) sectionObserver.disconnect();
+    sectionObserver = null;
     if (!('IntersectionObserver' in window) ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const observer = new IntersectionObserver((entries) => {
@@ -896,23 +907,15 @@
         if (!isIntersecting) return;
         observer.unobserve(target);
         const key = revealKey(target);
-        if (revealedItems.has(key) || !target.animate) return;
-        revealedItems.add(key);
-        const isCard = target.matches('.design-card');
-        const isHeader = target.matches('.designs-view-header');
-        const index = isCard ? Number(target.dataset.title.match(/\d+$/)?.[0] || 1) - 1 : 0;
-        const delay = isCard ? (index % 8) * 45 : 0;
-        target.animate([
-          { opacity: 0, transform: isHeader ? 'none' : 'translateY(18px)' },
-          { opacity: 1, transform: 'translateY(0)' }
-        ], {
-          duration: isCard ? 320 : 450,
-          delay,
-          easing: 'cubic-bezier(.2,.7,.2,1)',
-          fill: 'backwards'
+        if (revealedItems.has(key)) return;
+        requestAnimationFrame(() => {
+          if (!target.isConnected) return;
+          revealedItems.add(key);
+          target.classList.add('is-revealed');
+          setTimeout(() => target.classList.remove('reveal-pending'), 850);
         });
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -16px 0px' });
+    }, { threshold: 0.05, rootMargin: '0px 0px 80px 0px' });
     sectionObserver = observer;
     observeReveals();
   };
