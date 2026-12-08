@@ -622,7 +622,7 @@
                   height="420"
                 />
               </picture>
-              <span class="garment-badge-strip">${active.badge}</span>
+              ${active.id === 'buzos' ? '' : `<span class="garment-badge-strip">${active.badge}</span>`}
             </div>
 
             <!-- 3. Variantes y colores disponibles -->
