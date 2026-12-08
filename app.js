@@ -20,7 +20,7 @@
   };
 
   // Enlace oficial de WhatsApp con mensaje inicial predeterminado
-  const WA_RIOLA_URL = 'https://wa.me/573114652883?text=Hola%2C%20vengo%20de%20la%20p%C3%A1gina%20web%20de%20RIOLA%20y%20quisiera%20recibir%20m%C3%A1s%20informaci%C3%B3n%20sobre%20sus%20prendas%20y%20dise%C3%B1os.';
+  const WA_RIOLA_URL = 'https://wa.me/573114652883?text=' + encodeURIComponent('¡QUÉ MÁS, RIOLA! ⚡️\nVi algo que me gustó en su página web y no pienso quedarme con las putas ganas 😏🛍️\n¡Quiero comprar! Cuéntenme cómo hacemos 🚀');
   const WA_CUSTOM_URL = 'https://wa.me/573114652883?text=' + encodeURIComponent('¡Buenas! Vi el catálogo de RIOLA y quiero consultar por una camiseta con un diseño personalizado. ¿Les puedo enviar la imagen de mi idea?');
 
   // Enlace oficial de Instagram de RIOLA
