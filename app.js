@@ -524,6 +524,10 @@
   const renderPrendasAndTallas = () => {
     const active = SILHOUETTES[state.activeSilhouette] || SILHOUETTES.normal;
     const currentImg = state.activeGarmentImage || active.images[0];
+    const currentImageIndex = active.images.indexOf(currentImg);
+    const garmentTitle = active.id === 'buzos'
+      ? (currentImageIndex === 0 ? 'CREWNECKS: buzos sin capota.' : 'HOODIES: buzos con capota.')
+      : active.name;
 
     const tabsHtml = Object.keys(SILHOUETTES).map(key => {
       const s = SILHOUETTES[key];
@@ -594,7 +598,7 @@
         <div class="garment-showcase">
           <!-- 1. Nombre de la silueta (Encabezado móvil en orden 1) -->
           <div class="garment-mobile-header">
-            <h3 class="garment-title">${active.name}</h3>
+            <h3 class="garment-title">${garmentTitle}</h3>
           </div>
 
           <!-- Columna Imagen y Variantes (Orden 2 y 3 en móvil) -->
@@ -633,10 +637,10 @@
           <!-- Columna Información y Tabla de Medidas (Orden 4, 5, 6, 7 en móvil) -->
           <div class="garment-info-wrap">
             <div class="garment-desktop-header">
-              <h3 class="garment-title">${active.name}</h3>
+              <h3 class="garment-title">${garmentTitle}</h3>
             </div>
             <!-- 4. Descripción breve -->
-            <p class="garment-desc">${active.id === 'buzos' ? (active.images.indexOf(currentImg) === 0 ? 'CREWNECKS: buzos sin capota.' : 'HOODIES: buzos con capota.') : active.description}</p>
+            <p class="garment-desc">${active.description}</p>
 
             <div class="garment-specs-grid">
               <div class="spec-item">
@@ -1098,13 +1102,13 @@
       const filename = state.activeGarmentImage.split('/').pop();
       const thumbWebp = folder ? optWebp(folder, filename) : '';
       const active = SILHOUETTES[state.activeSilhouette] || SILHOUETTES.normal;
-      const descriptionEl = document.querySelector('.garment-desc');
-      if (descriptionEl && active.id === 'buzos') {
-        const selectedIndex = active.images.indexOf(state.activeGarmentImage);
-        descriptionEl.textContent = selectedIndex === 0
-          ? 'CREWNECKS: buzos sin capota.'
-          : 'HOODIES: buzos con capota.';
-      }
+      const selectedIndex = active.images.indexOf(state.activeGarmentImage);
+      const garmentTitle = active.id === 'buzos'
+        ? (selectedIndex === 0 ? 'CREWNECKS: buzos sin capota.' : 'HOODIES: buzos con capota.')
+        : active.name;
+      document.querySelectorAll('.garment-title').forEach(title => {
+        title.textContent = garmentTitle;
+      });
 
       // Actualiza sincronizadamente tanto source srcset (WebP) como img src (fallback)
       // Reemplazar el contenido de picture fuerza al navegador a re-evaluar la imagen
