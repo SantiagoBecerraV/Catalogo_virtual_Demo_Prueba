@@ -20,7 +20,7 @@
   };
 
   // Enlace oficial de WhatsApp con mensaje inicial predeterminado
-  const WA_RIOLA_URL = 'https://wa.me/573114652883?text=' + encodeURIComponent('¡QUÉ MÁS, RIOLA! ⚡️\nVi algo que me gustó en su página web y no pienso quedarme con las putas ganas 😏🛍️\n¡Quiero comprar! Cuéntenme cómo hacemos 🚀');
+  const WA_RIOLA_URL = 'https://wa.me/573114652883?text=' + encodeURIComponent('¡QUÉ MÁS, RIOLA!\n\nVi algo que me gustó en su página web y no pienso quedarme con las putas ganas\n\n¡Quiero comprar! Cuéntenme cómo hacemos');
   const WA_CUSTOM_URL = 'https://wa.me/573114652883?text=' + encodeURIComponent('¡Buenas! Vi el catálogo de RIOLA y quiero consultar por una camiseta con un diseño personalizado. ¿Les puedo enviar la imagen de mi idea?');
 
   // Enlace oficial de Instagram de RIOLA
@@ -636,7 +636,7 @@
               <h3 class="garment-title">${active.name}</h3>
             </div>
             <!-- 4. Descripción breve -->
-            <p class="garment-desc">${active.description}</p>
+            <p class="garment-desc">${active.id === 'buzos' ? (active.images.indexOf(currentImg) === 0 ? 'CREWNECKS: buzos sin capota.' : 'HOODIES: buzos con capota.') : active.description}</p>
 
             <div class="garment-specs-grid">
               <div class="spec-item">
@@ -1098,6 +1098,13 @@
       const filename = state.activeGarmentImage.split('/').pop();
       const thumbWebp = folder ? optWebp(folder, filename) : '';
       const active = SILHOUETTES[state.activeSilhouette] || SILHOUETTES.normal;
+      const descriptionEl = document.querySelector('.garment-desc');
+      if (descriptionEl && active.id === 'buzos') {
+        const selectedIndex = active.images.indexOf(state.activeGarmentImage);
+        descriptionEl.textContent = selectedIndex === 0
+          ? 'CREWNECKS: buzos sin capota.'
+          : 'HOODIES: buzos con capota.';
+      }
 
       // Actualiza sincronizadamente tanto source srcset (WebP) como img src (fallback)
       // Reemplazar el contenido de picture fuerza al navegador a re-evaluar la imagen
