@@ -675,7 +675,29 @@
     </section>`;
   };
 
-  /* 7. Contacto y Footer */
+  /* 7. Métodos de pago: información, sin proceso de compra */
+  const renderPaymentMethods = () => `
+    <section id="metodos-de-pago" class="section payment-section" aria-labelledby="payment-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">${boltSvg()} Compra a tu manera</span>
+          <h2 id="payment-title" class="section-title">Paga a tu manera ⚡</h2>
+          <p class="section-desc">Conoce los medios de pago disponibles en RIOLA. Consulta con la marca las condiciones para tu compra.</p>
+        </div>
+        <ul class="payment-grid" aria-label="Medios de pago disponibles">
+          <li class="payment-card">Sistecrédito</li>
+          <li class="payment-card">Addi</li>
+          <li class="payment-card">Visa</li>
+          <li class="payment-card">Mastercard</li>
+          <li class="payment-card">Nequi</li>
+          <li class="payment-card">DaviPlata</li>
+          <li class="payment-card">Bancolombia</li>
+          <li class="payment-card">Bre-B</li>
+        </ul>
+      </div>
+    </section>`;
+
+  /* 8. Contacto y Footer */
   const renderFooter = () => `
     <section id="contacto" class="section section-alt">
       <div class="container">
@@ -856,12 +878,80 @@
           ${renderCatalog()}
           ${renderIdentity()}
           ${renderPrendasAndTallas()}
+          ${renderPaymentMethods()}
         </main>
         ${renderFooter()}
         ${renderLightbox()}
       `;
     }
     bindEvents();
+    revealSections();
+  };
+
+  // Animar una sola vez cada título visible, sin ocultar contenido si JS falla.
+  const revealedHeadings = new Set();
+  let sectionObserver;
+  const revealSections = () => {
+    if (sectionObserver) sectionObserver.disconnect();
+    if (!('IntersectionObserver' in window) ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const revealKey = (target) => target.classList.contains('featured-editorial-card')
+      ? `editorial:${target.textContent.trim()}`
+      : target.closest('section')?.id || target.textContent.trim();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (!isIntersecting) return;
+        observer.unobserve(target);
+        const key = revealKey(target);
+        if (revealedHeadings.has(key) || !target.animate) return;
+        revealedHeadings.add(key);
+        target.animate([
+          { opacity: 0.7, transform: 'translateY(9px)' },
+          { opacity: 1, transform: 'translateY(0)' }
+        ], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      });
+    }, { threshold: 0.2 });
+    sectionObserver = observer;
+    document.querySelectorAll('.section-head, .featured-editorial-card').forEach(el => {
+      if (!revealedHeadings.has(revealKey(el))) observer.observe(el);
+    });
+  };
+
+  // El JPG oficial contiene el rayo y RIOLA. Dos recortes revelan cada parte
+  // sin reconstruir ni alterar el logotipo aprobado.
+  const showIntro = () => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    try {
+      if (sessionStorage.getItem('riola-intro-seen')) return;
+      sessionStorage.setItem('riola-intro-seen', '1');
+    } catch { return; }
+
+    const intro = document.createElement('div');
+    intro.className = 'riola-intro';
+    intro.setAttribute('role', 'dialog');
+    intro.setAttribute('aria-label', 'Presentación de RIOLA');
+    intro.innerHTML = `
+      <div class="riola-intro-mark" aria-hidden="true">
+        <div class="riola-intro-bolt"><img src="assets/Logo_riola.jpg" alt="" width="160" height="160"></div>
+        <div class="riola-intro-word"><img src="assets/Logo_riola.jpg" alt="" width="160" height="160"></div>
+      </div>
+      <button type="button" class="riola-intro-skip" aria-label="Omitir presentación">Omitir</button>`;
+    document.body.append(intro);
+    let closing = false;
+    let timer;
+    const close = () => {
+      if (closing) return;
+      closing = true;
+      clearTimeout(timer);
+      intro.classList.add('is-leaving');
+      setTimeout(() => intro.remove(), 180);
+    };
+    intro.querySelector('button').addEventListener('click', close);
+    intro.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') close();
+    });
+    timer = setTimeout(close, 960);
+    try { intro.querySelector('button').focus({ preventScroll: true }); } catch {}
   };
 
   /* ---------- INTERACTIVIDAD Y EVENTOS ---------- */
@@ -1144,5 +1234,6 @@
 
   // Render inicial
   renderApp();
+  showIntro();
 
 })();
