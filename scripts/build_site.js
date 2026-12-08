@@ -11,8 +11,9 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets_manifest.jso
 const files = new Set(['index.html', '_headers', 'sitemap.xml', 'robots.txt',
   'assets/Logo_riola.jpg', 'assets/Logo_riola_transparente.png']);
 
-const sourceCss = fs.readFileSync(path.join(root, 'styles.css'));
-const sourceJs = fs.readFileSync(path.join(root, 'app.js'));
+// Normalize line endings so content hashes match across Windows and Linux builds.
+const sourceCss = Buffer.from(fs.readFileSync(path.join(root, 'styles.css'), 'utf8').replace(/\r\n/g, '\n'));
+const sourceJs = Buffer.from(fs.readFileSync(path.join(root, 'app.js'), 'utf8').replace(/\r\n/g, '\n'));
 const cssName = `styles.${crypto.createHash('sha256').update(sourceCss).digest('hex')}.css`;
 const jsName = `app.${crypto.createHash('sha256').update(sourceJs).digest('hex')}.js`;
 
