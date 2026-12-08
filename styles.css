@@ -1297,16 +1297,17 @@ picture source {
   overflow-wrap: anywhere;
 }
 
-/* Presentación breve con el JPG oficial recortado en dos franjas. */
+/* Filtro SVG local: el blanco del JPG se vuelve transparente; el rayo mantiene
+   sus colores originales y solo el texto negro se invierte para el fondo oscuro. */
 .riola-intro {
   position: fixed;
   inset: 0;
   z-index: 1000;
   display: grid;
   place-items: center;
-  background: #0b0b0c;
+  background: #111215;
   opacity: 1;
-  transition: opacity 180ms ease;
+  transition: opacity 250ms ease;
 }
 
 .riola-intro.is-leaving {
@@ -1315,42 +1316,47 @@ picture source {
 }
 
 .riola-intro-mark {
-  width: 160px;
-  height: 160px;
-  background: #fff;
+  --intro-size: 200px;
+  width: var(--intro-size);
+  height: var(--intro-size);
   overflow: hidden;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.riola-intro-filter {
+  position: absolute;
+  pointer-events: none;
 }
 
 .riola-intro-bolt,
 .riola-intro-word {
   position: relative;
-  width: 160px;
+  width: var(--intro-size);
   overflow: hidden;
 }
 
 .riola-intro-bolt {
-  height: 100px;
+  height: calc(var(--intro-size) * .625);
   transform-origin: 50% 70%;
-  animation: riola-bolt-in 650ms cubic-bezier(.2,.8,.2,1) both;
+  animation: riola-bolt-in 1000ms cubic-bezier(.2,.8,.2,1) both;
 }
 
 .riola-intro-word {
-  height: 60px;
-  animation: riola-word-in 430ms 440ms ease-out both;
+  height: calc(var(--intro-size) * .375);
+  animation: riola-word-in 500ms 850ms ease-out both;
 }
 
 .riola-intro-bolt img,
 .riola-intro-word img {
   display: block;
-  width: 160px;
+  width: var(--intro-size);
   max-width: none;
-  height: 160px;
+  height: var(--intro-size);
+  filter: url(#riola-white-to-alpha);
 }
 
 .riola-intro-word img {
-  transform: translateY(-100px);
+  transform: translateY(calc(var(--intro-size) * -.625));
+  filter: url(#riola-white-to-alpha) invert(1);
 }
 
 .riola-intro-skip {
@@ -1368,14 +1374,19 @@ picture source {
 }
 
 @keyframes riola-bolt-in {
-  from { opacity: 0; transform: translateY(10px) scale(.9) rotate(-5deg); }
-  60% { opacity: 1; transform: translateY(-2px) scale(1.03) rotate(2deg); }
+  from { opacity: 0; transform: translateY(16px) scale(.84) rotate(-5deg); }
+  48% { opacity: 1; transform: translateY(-4px) scale(1.07) rotate(3deg); }
+  72% { opacity: 1; transform: translateY(1px) scale(1.025) rotate(-1deg); }
   to { opacity: 1; transform: none; }
 }
 
 @keyframes riola-word-in {
-  from { opacity: 0; transform: translateX(-8px); }
+  from { opacity: 0; transform: translateX(-10px); }
   to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 47.99rem) {
+  .riola-intro-mark { --intro-size: 160px; }
 }
 
 .footer-cta-box::before {

@@ -359,6 +359,42 @@
     </section>`;
   };
 
+  const renderDesignCard = (designFile, idx) => {
+    const imgPath = encodeURI('assets/Diseños_riola/' + designFile);
+    const imgThumb = optWebp('assets/Diseños_riola/', designFile);
+    const designNumber = String(idx + 1).padStart(2, '0');
+    const lazyAttr = idx < 4 ? 'eager' : 'lazy';
+    return `
+      <article class="design-card" data-design="${imgPath}" data-title="Diseño RIOLA #${designNumber}" role="button" tabindex="0" aria-label="Ver Diseño #${designNumber}">
+        <div class="design-card-media">
+          <picture>
+            <source srcset="${imgThumb}" type="image/webp" />
+            <img src="${imgPath}" alt="Estampado auténtico RIOLA #${designNumber}" loading="${lazyAttr}" decoding="async" width="450" height="450" />
+          </picture>
+        </div>
+        <div class="design-card-footer">
+          <span class="design-card-tag">DISEÑO #${designNumber}</span>
+          <span class="design-card-action">Ampliar ${iconExpand()}</span>
+        </div>
+      </article>`;
+  };
+
+  const renderDetailEditorial = () => {
+    const model = optWebp('assets/Modelos_riola/', MODELS[2] || MODELS[0]);
+    const fallback = encodeURI('assets/Modelos_riola/' + (MODELS[2] || MODELS[0]));
+    return `
+      <div class="featured-editorial-card">
+        <div class="featured-editorial-media">
+          <picture><source srcset="${model}" type="image/webp" /><img src="${fallback}" alt="Detalle urbano prenda RIOLA" loading="lazy" decoding="async" /></picture>
+        </div>
+        <div class="featured-editorial-content">
+          <span class="featured-editorial-badge">DETALLE & TEXTURA</span>
+          <h3 class="featured-editorial-title">Lavados únicos • Corte Oversize</h3>
+          <p class="featured-editorial-sub">Cada prenda acid wash pasa por procesos manuales que garantizan un acabado irrepetible.</p>
+        </div>
+      </div>`;
+  };
+
   /* 4. Catálogo Mixto */
   const renderCatalog = () => {
     const visibleDesigns = DESIGNS.slice(0, state.visibleDesignsCount);
@@ -366,9 +402,7 @@
 
     // Fotos editoriales destacadas para alternar en el catálogo (versión WebP optimizada)
     const editorialModel1 = optWebp('assets/Modelos_riola/', MODELS[1] || MODELS[0]);
-    const editorialModel2 = optWebp('assets/Modelos_riola/', MODELS[2] || MODELS[0]);
     const editorialFallback1 = encodeURI('assets/Modelos_riola/' + (MODELS[1] || MODELS[0]));
-    const editorialFallback2 = encodeURI('assets/Modelos_riola/' + (MODELS[2] || MODELS[0]));
 
     let itemsHtml = '';
 
@@ -390,47 +424,9 @@
 
       // Inserción editorial 2 tras 12 diseños
       if (idx === 12) {
-        itemsHtml += `
-          <div class="featured-editorial-card">
-            <div class="featured-editorial-media">
-              <picture><source srcset="${editorialModel2}" type="image/webp" /><img src="${editorialFallback2}" alt="Detalle urbano prenda RIOLA" loading="lazy" decoding="async" /></picture>
-            </div>
-            <div class="featured-editorial-content">
-              <span class="featured-editorial-badge">DETALLE & TEXTURA</span>
-              <h3 class="featured-editorial-title">Lavados únicos • Corte Oversize</h3>
-              <p class="featured-editorial-sub">Cada prenda acid wash pasa por procesos manuales que garantizan un acabado irrepetible.</p>
-            </div>
-          </div>`;
+        itemsHtml += renderDetailEditorial();
       }
-
-      const imgPath = encodeURI('assets/Diseños_riola/' + designFile);
-      const imgThumb = optWebp('assets/Diseños_riola/', designFile);
-      const designNumber = String(idx + 1).padStart(2, '0');
-      // Las primeras 4 tarjetas (potencialmente visibles) no usan lazy
-      const lazyAttr = idx < 4 ? 'eager' : 'lazy';
-
-      itemsHtml += `
-        <article class="design-card" data-design="${imgPath}" data-title="Diseño RIOLA #${designNumber}" role="button" tabindex="0" aria-label="Ver Diseño #${designNumber}">
-          <div class="design-card-media">
-            <picture>
-              <source srcset="${imgThumb}" type="image/webp" />
-              <img
-                src="${imgPath}"
-                alt="Estampado auténtico RIOLA #${designNumber}"
-                loading="${lazyAttr}"
-                decoding="async"
-                width="450"
-                height="450"
-              />
-            </picture>
-          </div>
-          <div class="design-card-footer">
-            <span class="design-card-tag">DISEÑO #${designNumber}</span>
-            <span class="design-card-action">
-              Ampliar ${iconExpand()}
-            </span>
-          </div>
-        </article>`;
+      itemsHtml += renderDesignCard(designFile, idx);
     });
 
     return `
@@ -800,23 +796,7 @@
     const hasMore = state.visibleDesignsCount < DESIGNS.length;
     let cardsHtml = '';
     visibleDesigns.forEach((designFile, idx) => {
-      const imgPath = encodeURI('assets/Diseños_riola/' + designFile);
-      const imgThumb = optWebp('assets/Diseños_riola/', designFile);
-      const designNumber = String(idx + 1).padStart(2, '0');
-      const lazyAttr2 = idx < 4 ? 'eager' : 'lazy';
-      cardsHtml += `
-        <article class="design-card" data-design="${imgPath}" data-title="Diseño RIOLA #${designNumber}" role="button" tabindex="0" aria-label="Ver Diseño #${designNumber}">
-          <div class="design-card-media">
-            <picture>
-              <source srcset="${imgThumb}" type="image/webp" />
-              <img src="${imgPath}" alt="Estampado auténtico RIOLA #${designNumber}" loading="${lazyAttr2}" decoding="async" width="450" height="450" />
-            </picture>
-          </div>
-          <div class="design-card-footer">
-            <span class="design-card-tag">DISEÑO #${designNumber}</span>
-            <span class="design-card-action">Ampliar ${iconExpand()}</span>
-          </div>
-        </article>`;
+      cardsHtml += renderDesignCard(designFile, idx);
     });
     return `
     <div class="designs-view-page">
@@ -885,40 +865,60 @@
       `;
     }
     bindEvents();
-    revealSections();
+    setupReveals();
   };
 
-  // Animar una sola vez cada título visible, sin ocultar contenido si JS falla.
-  const revealedHeadings = new Set();
+  // El contenido conserva su estilo final hasta entrar al viewport.
+  // La animación WAAPI no oculta nada si JavaScript o IntersectionObserver fallan.
+  const revealedItems = new Set();
   let sectionObserver;
-  const revealSections = () => {
+  const revealSelector = '.section-head .section-title, .section-head .section-desc, .featured-editorial-card, .identity-card, .payment-card, .design-card, .footer-cta-box, .designs-view-header';
+  const revealKey = (element) => {
+    const view = state.currentView;
+    if (element.matches('.design-card')) return `${view}:design:${element.dataset.title}`;
+    if (element.matches('.payment-card')) return `payment:${element.textContent.trim()}`;
+    if (element.matches('.identity-card, .featured-editorial-card')) return `${view}:${element.querySelector('h3')?.textContent.trim()}`;
+    if (element.matches('.footer-cta-box, .designs-view-header')) return `${view}:${element.className}`;
+    return `${view}:${element.closest('section')?.id || 'designs'}:${element.className}`;
+  };
+  const observeReveals = () => {
+    if (!sectionObserver) return;
+    document.querySelectorAll(revealSelector).forEach(element => {
+      if (!revealedItems.has(revealKey(element))) sectionObserver.observe(element);
+    });
+  };
+  const setupReveals = () => {
     if (sectionObserver) sectionObserver.disconnect();
     if (!('IntersectionObserver' in window) ||
         window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const revealKey = (target) => target.classList.contains('featured-editorial-card')
-      ? `editorial:${target.textContent.trim()}`
-      : target.closest('section')?.id || target.textContent.trim();
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(({ target, isIntersecting }) => {
         if (!isIntersecting) return;
         observer.unobserve(target);
         const key = revealKey(target);
-        if (revealedHeadings.has(key) || !target.animate) return;
-        revealedHeadings.add(key);
+        if (revealedItems.has(key) || !target.animate) return;
+        revealedItems.add(key);
+        const isCard = target.matches('.design-card');
+        const isHeader = target.matches('.designs-view-header');
+        const index = isCard ? Number(target.dataset.title.match(/\d+$/)?.[0] || 1) - 1 : 0;
+        const delay = isCard ? (index % 8) * 45 : 0;
         target.animate([
-          { opacity: 0.7, transform: 'translateY(9px)' },
+          { opacity: 0, transform: isHeader ? 'none' : 'translateY(18px)' },
           { opacity: 1, transform: 'translateY(0)' }
-        ], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+        ], {
+          duration: isCard ? 320 : 450,
+          delay,
+          easing: 'cubic-bezier(.2,.7,.2,1)',
+          fill: 'backwards'
+        });
       });
-    }, { threshold: 0.2 });
+    }, { threshold: 0.12, rootMargin: '0px 0px -16px 0px' });
     sectionObserver = observer;
-    document.querySelectorAll('.section-head, .featured-editorial-card').forEach(el => {
-      if (!revealedHeadings.has(revealKey(el))) observer.observe(el);
-    });
+    observeReveals();
   };
 
-  // El JPG oficial contiene el rayo y RIOLA. Dos recortes revelan cada parte
-  // sin reconstruir ni alterar el logotipo aprobado.
+  // El JPG oficial contiene el rayo y RIOLA. Dos recortes y mezcla de color
+  // integran el archivo original sobre grafito sin redibujar sus formas.
   const showIntro = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
@@ -931,6 +931,11 @@
     intro.setAttribute('role', 'dialog');
     intro.setAttribute('aria-label', 'Presentación de RIOLA');
     intro.innerHTML = `
+      <svg class="riola-intro-filter" width="0" height="0" aria-hidden="true" focusable="false">
+        <filter id="riola-white-to-alpha" color-interpolation-filters="sRGB">
+          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 3" />
+        </filter>
+      </svg>
       <div class="riola-intro-mark" aria-hidden="true">
         <div class="riola-intro-bolt"><img src="assets/Logo_riola.jpg" alt="" width="160" height="160"></div>
         <div class="riola-intro-word"><img src="assets/Logo_riola.jpg" alt="" width="160" height="160"></div>
@@ -944,14 +949,27 @@
       closing = true;
       clearTimeout(timer);
       intro.classList.add('is-leaving');
-      setTimeout(() => intro.remove(), 180);
+      setTimeout(() => intro.remove(), 250);
     };
     intro.querySelector('button').addEventListener('click', close);
     intro.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') close();
     });
-    timer = setTimeout(close, 960);
+    timer = setTimeout(close, 1750);
     try { intro.querySelector('button').focus({ preventScroll: true }); } catch {}
+  };
+
+  const bindDesignCards = (cards) => {
+    cards.forEach(card => {
+      const openModal = () => openLightbox(card.dataset.design, card.dataset.title);
+      card.addEventListener('click', openModal);
+      card.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          openModal();
+        }
+      });
+    });
   };
 
   /* ---------- INTERACTIVIDAD Y EVENTOS ---------- */
@@ -1004,14 +1022,27 @@
     const loadMoreBtn = document.getElementById('load-more-designs-btn');
     if (loadMoreBtn) {
       loadMoreBtn.addEventListener('click', () => {
-        state.visibleDesignsCount = Math.min(state.visibleDesignsCount + state.batchSize, DESIGNS.length);
-        renderApp();
-        const catalogoEl = document.getElementById('catalogo');
-        if (catalogoEl) {
-          const cards = catalogoEl.querySelectorAll('.design-card');
-          if (cards.length > 0) {
-            cards[cards.length - 1].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
+        const previousCount = state.visibleDesignsCount;
+        const nextCount = Math.min(previousCount + state.batchSize, DESIGNS.length);
+        const grid = document.querySelector(state.currentView === 'designs' ? '.designs-only-grid' : '#catalogo .mixed-grid');
+        if (!grid) return;
+        const template = document.createElement('template');
+        let html = '';
+        for (let index = previousCount; index < nextCount; index++) {
+          if (state.currentView === 'home' && index === 12) html += renderDetailEditorial();
+          html += renderDesignCard(DESIGNS[index], index);
+        }
+        template.innerHTML = html;
+        const newCards = [...template.content.querySelectorAll('.design-card')];
+        grid.append(template.content);
+        state.visibleDesignsCount = nextCount;
+        bindDesignCards(newCards);
+        observeReveals();
+        document.querySelector('.catalog-counter .count-badge').textContent = `${nextCount} de ${DESIGNS.length} diseños`;
+        if (nextCount < DESIGNS.length) {
+          loadMoreBtn.innerHTML = `VER MÁS DISEÑOS (+${Math.min(state.batchSize, DESIGNS.length - nextCount)}) ${boltSvg()}`;
+        } else {
+          loadMoreBtn.parentElement.remove();
         }
       });
     }
@@ -1099,22 +1130,7 @@
     });
 
     // 5. Clic en Tarjetas de Diseño (Lightbox)
-    const designCards = document.querySelectorAll('.design-card');
-    designCards.forEach(card => {
-      const openModal = () => {
-        const imgPath = card.dataset.design;
-        const title = card.dataset.title;
-        openLightbox(imgPath, title);
-      };
-
-      card.addEventListener('click', openModal);
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openModal();
-        }
-      });
-    });
+    bindDesignCards(document.querySelectorAll('.design-card'));
 
     // 6. Cerrar Lightbox
     const closeBtn = document.getElementById('lightbox-close-btn');
