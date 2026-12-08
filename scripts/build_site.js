@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const assets = path.join(root, 'assets');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets_manifest.json'), 'utf8'));
-const files = new Set(['index.html', 'styles.css', 'app.js',
+const files = new Set(['index.html', 'styles.css', 'app.js', 'sitemap.xml', 'robots.txt',
   'assets/Logo_riola.jpg', 'assets/Logo_riola_transparente.png']);
 
 function addImages(folder, names) {
