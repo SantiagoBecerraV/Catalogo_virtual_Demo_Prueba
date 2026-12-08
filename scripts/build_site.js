@@ -2,13 +2,25 @@
 // Build estático de RIOLA: copiar solo los recursos declarados para el sitio.
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 
 const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const assets = path.join(root, 'assets');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets_manifest.json'), 'utf8'));
-const files = new Set(['index.html', 'styles.css', 'app.js', 'sitemap.xml', 'robots.txt',
+const files = new Set(['index.html', '_headers', 'sitemap.xml', 'robots.txt',
   'assets/Logo_riola.jpg', 'assets/Logo_riola_transparente.png']);
+
+const sourceCss = fs.readFileSync(path.join(root, 'styles.css'));
+const sourceJs = fs.readFileSync(path.join(root, 'app.js'));
+const cssName = `styles.${crypto.createHash('sha256').update(sourceCss).digest('hex')}.css`;
+const jsName = `app.${crypto.createHash('sha256').update(sourceJs).digest('hex')}.js`;
+
+function replaceSingleReference(html, from, to) {
+  const occurrences = html.split(from).length - 1;
+  if (occurrences !== 1) throw new Error(`Se esperaba una referencia a ${from}; se encontraron ${occurrences}`);
+  return html.replace(from, to);
+}
 
 function addImages(folder, names) {
   if (!Array.isArray(names)) throw new Error(`Lista inválida: ${folder}`);
@@ -49,8 +61,17 @@ try {
   for (const file of [...files].sort()) {
     const target = path.join(stage, file);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(path.join(root, file), target);
+    if (file === 'index.html') {
+      let html = fs.readFileSync(path.join(root, file), 'utf8');
+      html = replaceSingleReference(html, 'href="styles.css"', `href="${cssName}"`);
+      html = replaceSingleReference(html, 'src="app.js"', `src="${jsName}"`);
+      fs.writeFileSync(target, html);
+    } else {
+      fs.copyFileSync(path.join(root, file), target);
+    }
   }
+  fs.writeFileSync(path.join(stage, cssName), sourceCss);
+  fs.writeFileSync(path.join(stage, jsName), sourceJs);
   // No seguir enlaces ni borrar fuera del destino exacto del proyecto.
   if (path.resolve(dist) !== path.join(root, 'dist')) throw new Error('Destino dist inválido');
   if (fs.existsSync(dist)) {
@@ -59,7 +80,7 @@ try {
     fs.rmSync(dist, { recursive: true });
   }
   fs.renameSync(stage, dist);
-  console.log(`dist/ listo: ${files.size} archivos públicos`);
+  console.log(`dist/ listo: ${files.size + 2} archivos públicos`);
 } finally {
   if (fs.existsSync(stage) && fs.realpathSync(stage).startsWith(root + path.sep)) {
     fs.rmSync(stage, { recursive: true });
