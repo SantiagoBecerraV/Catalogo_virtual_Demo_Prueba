@@ -1354,8 +1354,8 @@ picture source {
   }
 }
 
-/* Filtro SVG local: el blanco del JPG se vuelve transparente; el rayo mantiene
-   sus colores originales y solo el texto negro se invierte para el fondo oscuro. */
+/* El PNG oficial ya es transparente. La palabra negra se invierte para
+   contrastar con el fondo oscuro de la presentación. */
 .riola-intro {
   position: fixed;
   inset: 0;
@@ -1373,15 +1373,10 @@ picture source {
 }
 
 .riola-intro-mark {
-  --intro-size: 180px;
+  --intro-size: 200px;
   width: var(--intro-size);
-  height: var(--intro-size);
+  height: calc(var(--intro-size) * 1.62);
   overflow: hidden;
-}
-
-.riola-intro-filter {
-  position: absolute;
-  pointer-events: none;
 }
 
 .riola-intro-bolt,
@@ -1392,28 +1387,31 @@ picture source {
 }
 
 .riola-intro-bolt {
-  height: calc(var(--intro-size) * .625);
+  height: calc(var(--intro-size) * 1.1);
   transform-origin: 50% 70%;
   animation: riola-bolt-in 1000ms cubic-bezier(.2,.8,.2,1) both;
 }
 
 .riola-intro-word {
-  height: calc(var(--intro-size) * .375);
+  height: calc(var(--intro-size) * .52);
   animation: riola-word-in 500ms 850ms ease-out both;
 }
 
 .riola-intro-bolt img,
 .riola-intro-word img {
   display: block;
-  width: var(--intro-size);
+  width: calc(var(--intro-size) * 2);
   max-width: none;
-  height: var(--intro-size);
-  filter: url(#riola-white-to-alpha);
+  height: calc(var(--intro-size) * 2);
+}
+
+.riola-intro-bolt img {
+  transform: translate(-25%, -10%);
 }
 
 .riola-intro-word img {
-  transform: translateY(calc(var(--intro-size) * -.625));
-  filter: url(#riola-white-to-alpha) invert(1);
+  transform: translate(-25%, -65%);
+  filter: invert(1);
 }
 
 .riola-intro-skip {

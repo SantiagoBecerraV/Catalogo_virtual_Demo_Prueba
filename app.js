@@ -920,8 +920,8 @@
     observeReveals();
   };
 
-  // El JPG oficial contiene el rayo y RIOLA. Dos recortes y mezcla de color
-  // integran el archivo original sobre grafito sin redibujar sus formas.
+  // El PNG oficial contiene el rayo y RIOLA con transparencia. Dos recortes
+  // conservan la secuencia sin modificar las formas del archivo original.
   const showIntro = () => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     try {
@@ -934,14 +934,9 @@
     intro.setAttribute('role', 'dialog');
     intro.setAttribute('aria-label', 'Presentación de RIOLA');
     intro.innerHTML = `
-      <svg class="riola-intro-filter" width="0" height="0" aria-hidden="true" focusable="false">
-        <filter id="riola-white-to-alpha" color-interpolation-filters="sRGB">
-          <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 3" />
-        </filter>
-      </svg>
       <div class="riola-intro-mark" aria-hidden="true">
-        <div class="riola-intro-bolt"><img src="assets/Logo_riola.jpg" alt="" width="160" height="160"></div>
-        <div class="riola-intro-word"><img src="assets/Logo_riola.jpg" alt="" width="160" height="160"></div>
+        <div class="riola-intro-bolt"><img src="assets/Logo_riola_transparente.png" alt="" width="1254" height="1254"></div>
+        <div class="riola-intro-word"><img src="assets/Logo_riola_transparente.png" alt="" width="1254" height="1254"></div>
       </div>
       <button type="button" class="riola-intro-skip" aria-label="Omitir presentación">Omitir</button>`;
     document.body.append(intro);
