@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const dist = path.join(root, 'dist');
 const assets = path.join(root, 'assets');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets_manifest.json'), 'utf8'));
-const files = new Set(['index.html', '_headers', 'sitemap.xml', 'robots.txt',
+const files = new Set(['index.html', '_headers', 'sitemap.xml', 'robots.txt', 'favicon.png',
   'assets/Logo_riola.jpg', 'assets/Logo_riola_transparente.png']);
 
 // Normalize line endings so content hashes match across Windows and Linux builds.
